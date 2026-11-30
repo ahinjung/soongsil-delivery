@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", function () {
         showPage("group");
     });
 
-    function activateCategories(container, color) {
+    function activateCategories(container, color, onSelect) {
         const buttons = container.querySelectorAll(":scope > div");
 
         buttons.forEach(function (button) {
@@ -78,19 +78,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 button.style.backgroundColor = color;
                 const label = button.querySelector("div");
                 if (label) label.style.color = "#ffffff";
+
+                if (onSelect && label) {
+                    onSelect(label.textContent.trim());
+                }
             });
         });
     }
-
-    activateCategories(
-        document.querySelector(".delivery-categories"),
-        "#ffb238"
-    );
-
-    activateCategories(
-        document.querySelector("#group-page .group"),
-        "#52b788"
-    );
 
     document.querySelectorAll(".dropdown-button").forEach(function (dropdown) {
         const label = dropdown.querySelector(".text-wrapper-2, .text-wrapper-6");
@@ -208,38 +202,85 @@ document.addEventListener("DOMContentLoaded", function () {
         return card;
     }
 
+    let allPosts = [];
+    let currentCategory = "전체";
+
+    function matchesCategory(post, name) {
+        if (name === "전체") return true;
+        if (name === "카페") {
+            return post.category === "카페" || post.category === "카페/디저트";
+        }
+        return post.category === name;
+    }
+
+    function showEmpty(title, description) {
+        listEl.classList.add("is-empty");
+
+        const empty = document.createElement("div");
+        empty.className = "empty-posts";
+
+        const p = document.createElement("p");
+        p.textContent = title;
+        const span = document.createElement("span");
+        span.textContent = description;
+
+        empty.append(p, span);
+        listEl.appendChild(empty);
+    }
+
+    function renderPosts() {
+        listEl.textContent = "";
+        listEl.classList.remove("is-empty");
+
+        if (allPosts.length === 0) {
+            showEmpty("아직 등록된 게시물이 없습니다.", "새로운 게시물이 등록되면 여기에 표시됩니다.");
+            return;
+        }
+
+        const filtered = allPosts.filter(function (post) {
+            return matchesCategory(post, currentCategory);
+        });
+
+        if (filtered.length === 0) {
+            showEmpty(
+                "\"" + currentCategory + "\" 카테고리의 게시물이 없습니다.",
+                "다른 카테고리를 선택하거나 직접 모집글을 작성해 보세요."
+            );
+            return;
+        }
+
+        filtered.slice().reverse().forEach(function (post) {
+            listEl.appendChild(renderPost(post));
+        });
+    }
+
     async function loadPosts() {
         try {
             const response = await fetch("http://localhost:3000/api/posts");
             if (!response.ok) throw new Error("HTTP " + response.status);
-            const posts = await response.json();
-
-            listEl.textContent = "";
-            listEl.classList.toggle("is-empty", posts.length === 0);
-
-            if (posts.length === 0) {
-                const empty = document.createElement("div");
-                empty.className = "empty-posts";
-
-                const p = document.createElement("p");
-                p.textContent = "아직 등록된 게시물이 없습니다.";
-                const span = document.createElement("span");
-                span.textContent = "새로운 게시물이 등록되면 여기에 표시됩니다.";
-
-                empty.append(p, span);
-                listEl.appendChild(empty);
-                return;
-            }
-
-            posts.slice().reverse().forEach(function (post) {
-                listEl.appendChild(renderPost(post));
-            });
+            allPosts = await response.json();
+            renderPosts();
         } catch (error) {
             console.error("목록 불러오기 오류:", error);
+            listEl.textContent = "";
             listEl.classList.add("is-empty");
             listEl.textContent = "모집글을 불러올 수 없어요. 백엔드 서버가 실행 중인지 확인해 주세요.";
         }
     }
+
+    activateCategories(
+        document.querySelector(".delivery-categories"),
+        "#ffb238",
+        function (name) {
+            currentCategory = name;
+            renderPosts();
+        }
+    );
+
+    activateCategories(
+        document.querySelector("#group-page .group"),
+        "#52b788"
+    );
 
     showPage("delivery");
     loadPosts();
