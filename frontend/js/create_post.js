@@ -1,5 +1,6 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const currentUser = Auth.getCurrentUser();
+document.addEventListener("DOMContentLoaded", async function () {
+    const meResult = await Auth.getCurrentUser();
+    const currentUser = meResult && meResult.user ? meResult.user : meResult;
 
     if (!currentUser) {
         alert("로그인이 필요한 서비스입니다.");
@@ -212,6 +213,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
+                    "Authorization": "Bearer " + Auth.getToken()
                 },
                 body: JSON.stringify({
                     category,
