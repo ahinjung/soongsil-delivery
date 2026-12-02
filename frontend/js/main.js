@@ -144,6 +144,43 @@ document.addEventListener("DOMContentLoaded", function () {
         return period + " " + hour12 + ":" + m;
     }
 
+    function getDeadlineTimestamp(post) {
+        if (post.deadline) {
+            const ts = new Date(post.deadline).getTime();
+            if (Number.isFinite(ts)) return ts;
+        }
+        if (post.deadlineTime) {
+            const parts = String(post.deadlineTime).split(":");
+            if (parts.length >= 2) {
+                const base = post.createdAt ? new Date(post.createdAt) : new Date();
+                if (!Number.isNaN(base.getTime())) {
+                    const target = new Date(base);
+                    target.setHours(Number(parts[0]), Number(parts[1]), 0, 0);
+                    return target.getTime();
+                }
+            }
+        }
+        return null;
+    }
+
+    function isPostClosed(post) {
+        const rawStatus = String(post.status || "").trim().toLowerCase();
+        if (["closed", "마감", "모집 마감", "completed", "완료", "cancelled", "취소"].includes(rawStatus)) {
+            return true;
+        }
+        const deadlineTs = getDeadlineTimestamp(post);
+        if (deadlineTs !== null && Date.now() > deadlineTs) {
+            return true;
+        }
+        const max = Number(post.maxParticipants ?? post.maxMembers ?? 0);
+        const currentCount = Array.isArray(post.participants) ? post.participants.length : 0;
+        const totalEnrolled = currentCount + (post.organizer || post.creatorId ? 1 : 0);
+        if (max > 0 && totalEnrolled >= max) {
+            return true;
+        }
+        return false;
+    }
+
     function makeInfo(label, value) {
         const row = document.createElement("div");
         row.className = "post-info";
@@ -171,9 +208,12 @@ document.addEventListener("DOMContentLoaded", function () {
         category.className = "post-category";
         category.textContent = post.category;
 
+        const closed = isPostClosed(post);
+        const statusLabel = closed ? "모집 마감" : "모집 중";
+
         const status = document.createElement("span");
-        status.className = "post-status" + (post.status === "모집 중" ? "" : " closed");
-        status.textContent = post.status;
+        status.className = "post-status" + (closed ? " closed" : "");
+        status.textContent = statusLabel;
 
         top.append(category, status);
 
