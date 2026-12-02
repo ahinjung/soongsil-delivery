@@ -4,7 +4,7 @@
 <img width="364" height="367" alt="logo" src="https://github.com/user-attachments/assets/06e80833-ac5d-4c2c-b6d7-69dbab7e0347" />
 </div>
 
-## 오늘 뭐 먹지?
+## 오늘 뭐 먹지? / 함께 사는 공동구매
 <div style="border-top: 1px solid #cccccc; height: 1px; margin: 16px 0;"></div>
 숭실대학교 26-2 웹프로그래밍 22조 팀프로젝트
 
