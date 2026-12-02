@@ -1,6 +1,8 @@
 # 숭실대 배달 커뮤니티
 ---
-<img width="364" height="367" alt="logo_w_bg" src="https://github.com/user-attachments/assets/57b33a06-369b-43a1-8854-8e297d3be15d" />
+<div align=center>
+<img width="364" height="367" alt="logo" src="https://github.com/user-attachments/assets/06e80833-ac5d-4c2c-b6d7-69dbab7e0347" />
+</div>
 
 ## 오늘 뭐 먹지?
 ---
@@ -15,13 +17,13 @@
 ## Stacks
 ---
 ### Environment
-![Visual Studio Code](https://shields.io) ![GitHub](https://shields.io)
-
+[![Visual Studio Code](https://custom-icon-badges.demolab.com/badge/Visual%20Studio%20Code-0078d7.svg?logo=visualstudiocode&logoColor=white)](#) [![Git](https://img.shields.io/badge/Git-F05032?logo=git&logoColor=fff)](#) [![GitHub](https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white)](#)
 ### Frontend
-![HTML](https://shields.io) ![CSS](https://shields.io) ![JavaScript](https://shields.io)
-
+[![HTML](https://img.shields.io/badge/HTML-%23E34F26.svg?logo=html5&logoColor=white)](#) [![CSS](https://img.shields.io/badge/CSS-639?logo=css&logoColor=fff)](#) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000)](#)
 ### Backend
-![Node.js](https://shields.io)
+[![npm](https://img.shields.io/badge/npm-CB3837?logo=npm&logoColor=fff)](#) [![Node.js](https://img.shields.io/badge/Node.js-6DA55F?logo=node.js&logoColor=white)](#)
+### Design
+[![Figma](https://img.shields.io/badge/Figma-F24E1E?logo=figma&logoColor=white)](#)
 
 ## 화면 구성
 ---
