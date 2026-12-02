@@ -166,6 +166,35 @@ document.addEventListener("DOMContentLoaded", async function () {
         joinedCount.textContent = joinedOrders.length + "건";
     }
 
+    function getOrderStatusLabel(order) {
+        const rawStatus = String(order.status || "").trim();
+        if (["완료", "completed", "취소", "cancelled"].includes(rawStatus.toLowerCase())) {
+            return rawStatus;
+        }
+        if (["마감", "모집 마감", "closed"].includes(rawStatus.toLowerCase())) {
+            return "모집 마감";
+        }
+        if (order.deadlineTime) {
+            const parts = String(order.deadlineTime).split(":");
+            if (parts.length >= 2) {
+                const base = order.createdAt ? new Date(order.createdAt) : new Date();
+                if (!Number.isNaN(base.getTime())) {
+                    const target = new Date(base);
+                    target.setHours(Number(parts[0]), Number(parts[1]), 0, 0);
+                    if (Date.now() > target.getTime()) {
+                        return "모집 마감";
+                    }
+                }
+            }
+        }
+        const max = Number(order.maxParticipants ?? 0);
+        const count = Array.isArray(order.participantIds) ? order.participantIds.length : 0;
+        if (max > 0 && count >= max) {
+            return "모집 마감";
+        }
+        return rawStatus || "모집 중";
+    }
+
     function displayOrders(type) {
 
         const orders = type === "created"
@@ -211,15 +240,15 @@ document.addEventListener("DOMContentLoaded", async function () {
                 (order.maxParticipants || "-") + "명";
 
             const status = document.createElement("p");
+            const statusText = getOrderStatusLabel(order);
 
-            status.textContent = "진행 상태: " +
-                (order.status || "미정");
+            status.textContent = "진행 상태: " + statusText;
 
-            if (order.status === "모집 중") {
+            if (statusText === "모집 중") {
                 status.style.color = "#3498db";
-            } else if (order.status === "완료") {
+            } else if (statusText === "완료") {
                 status.style.color = "#27ae60";
-            } else if (order.status === "마감") {
+            } else if (statusText === "모집 마감" || statusText === "마감") {
                 status.style.color = "#e67e22";
             }
 
