@@ -25,18 +25,23 @@
             if (!response.ok) throw new Error("HTTP " + response.status);
 
             const p = await response.json();
+            const deadlineIso = timeToIso(p.deadlineTime, p.createdAt);
+            const isPastDeadline = deadlineIso && Date.now() > new Date(deadlineIso).getTime();
+            const isClosed = p.status !== "모집 중" || Boolean(isPastDeadline);
+
             return {
                 id: p.id,
                 title: p.title,
                 category: p.category,
                 organizer: p.organizer || {},
+                participants: Array.isArray(p.participants) ? p.participants : [],
                 maxParticipants: p.maxParticipants,
                 pickupPlace: p.location,
                 orderAt: timeToIso(p.orderTime, p.createdAt),
-                deadline: timeToIso(p.deadlineTime, p.createdAt),
+                deadline: deadlineIso,
                 settlementMethod: p.settlementType === "individual" ? "개인 메뉴별 정산" : "1/N",
                 joinMethod: p.approvalType === "instant" ? "instant" : "approval",
-                status: p.status === "모집 중" ? "open" : "closed"
+                status: isClosed ? "closed" : "open"
             };
         }
     };
