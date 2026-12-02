@@ -12,7 +12,12 @@
 <body>
 
     <header class="header">
-        <h1 class="logo"><a href="index.html">LOGO</a></h1>
+        <h1 class="logo">
+            <a href="index.html" class="site-logo-link">
+                <img src="assets/logo.png" alt="로고" class="site-logo-img" onerror="this.style.display='none';">
+                <span>LOGO</span>
+            </a>
+        </h1>
         <nav>
             <a href="index.html">홈</a>
             <a href="mypage.html">마이페이지</a>
@@ -23,28 +28,35 @@
     <main class="container">
         <div class="form-card">
             <h2 class="page-title">함께 주문하기 모집글 작성</h2>
-            <p class="page-desc">숭실대 학우들과 배달비를 나누고 함께 주문해 보세요!</p>
+            <p class="page-desc">숭실대 학우들과 함께 주문할 모집글을 작성해 보세요!</p>
 
             <form id="createPostForm" novalidate>
+                <div class="form-group">
+                    <label>모집 유형 선택 <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="postType" value="delivery" checked>
+                            <span>배달</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="postType" value="group_buy">
+                            <span>공동구매</span>
+                        </label>
+                    </div>
+                    <p class="error-msg" id="postTypeError"></p>
+                </div>
+
                 <div class="form-group">
                     <label for="category">카테고리 선택 <span class="required">*</span></label>
                     <select id="category" name="category" required>
                         <option value="">카테고리를 선택해 주세요</option>
-                        <option value="한식">한식</option>
-                        <option value="치킨/피자">치킨/피자</option>
-                        <option value="중식">중식</option>
-                        <option value="일식">일식</option>
-                        <option value="양식">양식</option>
-                        <option value="분식">분식</option>
-                        <option value="카페/디저트">카페/디저트</option>
-                        <option value="기타">기타</option>
                     </select>
                     <p class="error-msg" id="categoryError"></p>
                 </div>
 
                 <div class="form-group">
                     <label for="title">제목 입력 <span class="required">*</span></label>
-                    <input type="text" id="title" name="title" 
+                    <input type="text" id="title" name="title"
                            placeholder="예) 정보과학관 앞에서 치킨 같이 시킬 분!" maxlength="50" required>
                     <p class="error-msg" id="titleError"></p>
                 </div>
@@ -70,7 +82,7 @@
                     <p class="error-msg" id="locationError"></p>
                 </div>
 
-                                <div class="form-row">
+                <div class="form-row">
                     <div class="form-group half">
                         <label for="deadlinePeriod">모집 마감 시간 (당일) <span class="required">*</span></label>
                         <input type="hidden" id="deadlineTime" name="deadlineTime">
@@ -95,7 +107,7 @@
 
                 <div class="form-group">
                     <label for="maxParticipants">모집 인원 (2~10명) <span class="required">*</span></label>
-                    <input type="number" id="maxParticipants" name="maxParticipants" 
+                    <input type="number" id="maxParticipants" name="maxParticipants"
                            min="2" max="10" value="4" required>
                     <p class="error-msg" id="participantsError"></p>
                 </div>
@@ -147,8 +159,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="storeUrl">배달 음식점 링크 (선택)</label>
-                    <input type="url" id="storeUrl" name="storeUrl" placeholder="배달의민족 또는 쿠팡이츠 링크 주소">
+                    <label for="storeUrl">배달 음식점 또는 공동구매 링크 (선택)</label>
+                    <input type="url" id="storeUrl" name="storeUrl" placeholder="배달앱 또는 공동구매 상품 링크 주소">
                 </div>
 
                 <div class="btn-group">
