@@ -1,4 +1,20 @@
 document.addEventListener("DOMContentLoaded", async function () {
+    const headerLogoutBtn = document.getElementById("headerLogoutBtn");
+    if (headerLogoutBtn) {
+        headerLogoutBtn.addEventListener("click", async function (e) {
+            e.preventDefault();
+            headerLogoutBtn.disabled = true;
+            try {
+                await Auth.logout();
+            } catch (error) {
+                console.error("로그아웃 오류:", error);
+                localStorage.removeItem("authToken");
+                sessionStorage.removeItem("authToken");
+                window.location.href = "login.html";
+            }
+        });
+    }
+
     const meResult = await Auth.getCurrentUser();
     const currentUser = meResult && meResult.user ? meResult.user : meResult;
 
@@ -80,7 +96,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 return;
             }
 
-            let hour = Number(hourSel.value) % 12;   // 12시는 0으로
+            let hour = Number(hourSel.value) % 12;
             if (periodSel.value === "PM") {
                 hour += 12;
             }
@@ -228,7 +244,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     settlementType,
                     approvalType,
                     storeUrl,
-                    status: "모집 중",
+                    status: "모집 중"
                 }),
             });
 
