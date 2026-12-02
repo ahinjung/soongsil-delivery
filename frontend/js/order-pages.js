@@ -68,17 +68,32 @@
         };
     }
 
-    function getCurrentUser() {
+    let currentUserCache = null;
+
+    async function loadCurrentUser() {
         const adapter = window.Team22Adapter;
         if (adapter && typeof adapter.getCurrentUser === 'function') {
-            return normalizeUser(adapter.getCurrentUser());
+            try {
+                currentUserCache = normalizeUser(await adapter.getCurrentUser());
+            } catch (error) {
+                console.warn('로그인 정보를 불러오지 못했습니다.', error);
+                currentUserCache = null;
+            }
+            return;
         }
         const keys = [USER_KEY, 'currentUser', 'loggedInUser'];
         for (const key of keys) {
             const user = normalizeUser(getJson(key, null));
-            if (user) return user;
+            if (user) {
+                currentUserCache = user;
+                return;
+            }
         }
-        return null;
+        currentUserCache = null;
+    }
+
+    function getCurrentUser() {
+        return currentUserCache;
     }
 
     async function getPost(id) {
@@ -248,16 +263,16 @@
         if (!user) {
             const returnTo =
                 `post_detail.html?id=${encodeURIComponent(post.id)}`;
-        
+
             const loginUrl =
                 `login.html?redirect=${encodeURIComponent(returnTo)}`;
-        
+
             action = `
                 <a href="${loginUrl}"
                    class="order-button order-button-primary">
                     로그인 후 참여
                 </a>
-    `        ;
+            `;
         } else if (host) {
             action = '<button class="order-button order-button-primary" type="button" disabled>내가 모집한 주문</button>';
         } else if (me?.status === 'pending') {
@@ -624,6 +639,7 @@
             return;
         }
         try {
+            await loadCurrentUser();
             const post = await getPost(postId);
             if (!post) {
                 emptyView(root, '모집글을 찾을 수 없습니다', '게시글이 삭제되었거나 아직 팀의 데이터와 연결되지 않았습니다.');

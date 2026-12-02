@@ -1,9 +1,5 @@
-
-// 마이페이지 기능 구현
-
 document.addEventListener("DOMContentLoaded", async function () {
 
-    // 1. 서버에서 로그인한 회원 정보 조회
     let currentUser = await Auth.getCurrentUser();
 
     if (!currentUser) {
@@ -12,7 +8,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         return;
     }
 
-    // HTML 요소 가져오기
     const nicknameElement = document.getElementById("userNickname");
     const emailElement = document.getElementById("userEmail");
     const profileImage = document.getElementById("profileImage");
@@ -36,7 +31,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     let joinedOrders = [];
     let currentTab = "created";
 
-    // 기본 프로필 이미지
     const defaultProfile =
         "data:image/svg+xml;charset=UTF-8," +
         encodeURIComponent(
@@ -47,7 +41,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             '</svg>'
         );
 
-    // 2. 회원 정보 화면에 표시
     function displayProfile() {
         nicknameElement.textContent = currentUser.nickname;
         emailElement.textContent = currentUser.email;
@@ -58,7 +51,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     displayProfile();
 
-    // 3. 프로필 수정 팝업 열기
     editProfileBtn.addEventListener("click", function () {
         editNickname.value = currentUser.nickname;
         editProfileImage.value = "";
@@ -75,7 +67,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     });
 
-    // 이미지 파일 읽기
     function readImage(file) {
         return new Promise(function (resolve, reject) {
             const reader = new FileReader();
@@ -92,7 +83,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // 4. 프로필 수정 및 서버 저장
     profileForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
@@ -145,7 +135,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     });
 
-    // 주문 목록 메시지 표시
     function showOrderMessage(message) {
         orderList.innerHTML = "";
 
@@ -156,7 +145,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         orderList.appendChild(element);
     }
 
-    // 5. 서버에서 주문 데이터 조회
     async function loadOrders() {
         showOrderMessage("주문 내역을 불러오는 중입니다.");
 
@@ -173,13 +161,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     }
 
-    // 주문 건수 표시
     function updateOrderCounts() {
         createdCount.textContent = createdOrders.length + "건";
         joinedCount.textContent = joinedOrders.length + "건";
     }
 
-    // 6. 주문 목록 출력
     function displayOrders(type) {
 
         const orders = type === "created"
@@ -198,11 +184,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             const card = document.createElement("div");
             card.className = "order-card";
 
-            // 주문 제목
             const title = document.createElement("h4");
             title.textContent = order.title || "제목 없음";
 
-            // 주문 날짜
             const date = document.createElement("p");
 
             date.textContent = "작성 날짜: " +
@@ -211,12 +195,10 @@ document.addEventListener("DOMContentLoaded", async function () {
                         .toLocaleDateString("ko-KR")
                     : "미정");
 
-            // 수령 장소
             const location = document.createElement("p");
             location.textContent = "수령 장소: " +
                 (order.location || "미정");
 
-            // 참여 인원
             const count = document.createElement("p");
 
             const participantCount =
@@ -228,13 +210,11 @@ document.addEventListener("DOMContentLoaded", async function () {
                 participantCount + "/" +
                 (order.maxParticipants || "-") + "명";
 
-            // 주문 상태
             const status = document.createElement("p");
 
             status.textContent = "진행 상태: " +
                 (order.status || "미정");
 
-            // 상태별 색상
             if (order.status === "모집 중") {
                 status.style.color = "#3498db";
             } else if (order.status === "완료") {
@@ -245,7 +225,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             status.style.fontWeight = "bold";
 
-            // 카드에 정보 추가
             card.appendChild(title);
             card.appendChild(date);
             card.appendChild(location);
@@ -256,7 +235,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 
-    // 모집한 주문 탭
     createdTab.addEventListener("click", function () {
         currentTab = "created";
 
@@ -266,7 +244,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         loadOrders();
     });
 
-    // 참여한 주문 탭
     joinedTab.addEventListener("click", function () {
         currentTab = "joined";
 
@@ -276,10 +253,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         loadOrders();
     });
 
-    // 처음 접속했을 때 주문 목록 조회
     loadOrders();
 
-    // 7. 로그아웃
     async function logout() {
         try {
             await Auth.logout();
@@ -298,7 +273,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         headerLogoutBtn.addEventListener("click", logout);
     }
 
-    // 8. 회원 탈퇴
     document.getElementById("deleteAccountBtn")
         .addEventListener("click", async function () {
 

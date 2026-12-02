@@ -1,7 +1,6 @@
 (function () {
     const API = "http://localhost:3000/api/posts";
 
-    // "22:37" → 글이 작성된 날짜의 해당 시각(ISO)
     function timeToIso(timeStr, createdAt) {
         if (!timeStr) return null;
         const parts = String(timeStr).split(":");
@@ -11,8 +10,13 @@
     }
 
     window.Team22Adapter = {
-        getCurrentUser: function () {
-            return window.Auth ? window.Auth.getCurrentUser() : null;
+        getCurrentUser: async function () {
+            if (typeof Auth === "undefined") {
+                console.warn("Auth를 찾을 수 없습니다. auth.js가 먼저 로드되는지 확인하세요.");
+                return null;
+            }
+            const result = await Auth.getCurrentUser();
+            return result && result.user ? result.user : result;
         },
 
         getPostById: async function (id) {

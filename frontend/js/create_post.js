@@ -234,6 +234,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             const result = await response.json();
 
+            if (response.status === 401) {
+                alert("로그인이 필요한 서비스입니다.");
+                window.location.href = "login.html";
+                return;
+            }
+
             if (!response.ok) {
                 alert(result.message || "모집글 등록에 실패했어요.");
                 return;
