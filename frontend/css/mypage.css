@@ -272,6 +272,32 @@ body {
     border: 1px solid #eee;
     border-radius: 8px;
     padding: 20px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.order-card:hover {
+    border-color: #d0dce8;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.order-type-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+}
+
+.order-type-badge.is-delivery {
+    background-color: #fff4e0;
+    color: #d98a00;
+}
+
+.order-type-badge.is-group {
+    background-color: #e6f5ec;
+    color: #2a9d8f;
 }
 
 .order-card h4 {
