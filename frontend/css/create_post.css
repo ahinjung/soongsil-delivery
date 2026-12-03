@@ -330,3 +330,82 @@ select.input-error {
     min-width: 0;
     padding: 12px 8px;
 }
+
+.type-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.type-option {
+    display: block;
+    margin: 0;
+    cursor: pointer;
+}
+
+.type-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.type-option-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1.5px solid #e1e6ec;
+    border-radius: 10px;
+    background-color: #fafbfc;
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.type-option-card strong {
+    font-size: 15px;
+    color: #222;
+}
+
+.type-option-card small {
+    font-size: 12px;
+    font-weight: normal;
+    color: #777;
+}
+
+.type-option input[type="radio"]:checked + .type-delivery {
+    border-color: #ffb238;
+    background-color: #fff8eb;
+    box-shadow: 0 2px 10px rgba(255, 178, 56, 0.18);
+}
+
+.type-option input[type="radio"]:checked + .type-delivery strong {
+    color: #d98200;
+}
+
+.type-option input[type="radio"]:checked + .type-group {
+    border-color: #52b788;
+    background-color: #eef9f3;
+    box-shadow: 0 2px 10px rgba(82, 183, 136, 0.18);
+}
+
+.type-option input[type="radio"]:checked + .type-group strong {
+    color: #2d8a61;
+}
+
+.type-option input[type="radio"]:focus-visible + .type-option-card {
+    outline: 2px solid #3498db;
+    outline-offset: 2px;
+}
+
+.form-card.is-group .submit-btn {
+    background-color: #52b788;
+}
+
+.form-card.is-group .submit-btn:hover {
+    background-color: #3fa074;
+}
+
+@media (max-width: 600px) {
+    .type-selector {
+        grid-template-columns: 1fr;
+    }
+}
