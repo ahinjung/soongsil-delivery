@@ -26,10 +26,24 @@
 
     <main class="container">
         <div class="form-card">
-            <h2 class="page-title">함께 주문하기 모집글 작성</h2>
-            <p class="page-desc">숭실대 학우들과 배달비를 나누고 함께 주문해 보세요!</p>
+            <h2 class="page-title" id="formPageTitle">함께 주문하기 모집글 작성</h2>
+            <p class="page-desc" id="formPageDesc">숭실대 학우들과 배달비를 나누고 함께 주문해 보세요!</p>
 
             <form id="createPostForm" novalidate>
+                <div class="form-group">
+                    <label>모집 유형 선택 <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="postType" value="delivery" checked>
+                            <span>배달</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="postType" value="group">
+                            <span>공동구매</span>
+                        </label>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label for="category">카테고리 선택 <span class="required">*</span></label>
                     <select id="category" name="category" required>
@@ -151,7 +165,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="storeUrl">배달 음식점 링크 (선택)</label>
+                    <label for="storeUrl" id="storeUrlLabel">배달 음식점 링크 (선택)</label>
                     <input type="url" id="storeUrl" name="storeUrl" placeholder="배달의민족 또는 쿠팡이츠 링크 주소">
                 </div>
 
