@@ -18,7 +18,8 @@
 
 ## Stacks
 <div style="border-top: 1px solid #cccccc; height: 1px; margin: 16px 0;"></div>
-
+<div align=center>
+  
 #### Environment
 [![Visual Studio Code](https://custom-icon-badges.demolab.com/badge/Visual%20Studio%20Code-0078d7.svg?logo=visualstudiocode&logoColor=white)](#) [![Git](https://img.shields.io/badge/Git-F05032?logo=git&logoColor=fff)](#) [![GitHub](https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white)](#)
 #### Frontend
@@ -28,6 +29,7 @@
 #### Design
 [![Figma](https://img.shields.io/badge/Figma-F24E1E?logo=figma&logoColor=white)](#)
 
+</div>
 ## 화면 구성
 <div style="border-top: 1px solid #cccccc; height: 1px; margin: 16px 0;"></div>
 
