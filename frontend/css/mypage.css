@@ -446,3 +446,17 @@ body {
         padding: 20px;
     }
 }
+
+.header .site-logo-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.header .site-logo-img {
+    display: block;
+    height: 36px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+}
