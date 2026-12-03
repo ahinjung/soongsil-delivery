@@ -193,8 +193,8 @@
     top: 460px;
     left: 50%;
     transform: translateX(-50%);
-    height: 1px;
-    object-fit: cover;
+    height: 0;
+    border-top: 1px solid #d9dfe5;
 }
 
 .category-row {
@@ -577,6 +577,20 @@
     color: #666;
 }
 
+#groupList .post-card {
+    border-color: #d6ece0;
+    border-top-color: #52b788;
+}
+
+#groupList .post-card:hover {
+    box-shadow: 0 8px 20px rgba(82, 183, 136, 0.25);
+}
+
+#groupList .post-category {
+    background: #e6f5ec;
+    color: #2a9d8f;
+}
+
 @media (max-width: 700px) {
     #postList,
     #groupList {
@@ -593,4 +607,19 @@
     .auto-layout {
         gap: 16px;
     }
+}
+
+.main-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    z-index: 100;
+    padding: 12px 20px;
+    border-radius: 10px;
+    background-color: #222;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
