@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const fs = require("fs");
@@ -6,11 +5,30 @@ const path = require("path");
 const crypto = require("crypto");
 
 const app = express();
-const PORT = 3000;
-const DATA_FILE = path.join(__dirname, "data.json");
+const PORT = Number(process.env.PORT) || 3000;
+const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, "data.json");
 
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
+app.use(express.static(path.join(__dirname, "../frontend")));
+
+const GROUP_CATEGORIES = [
+  "생필품",
+  "식료품",
+  "문구",
+  "생수/음료",
+  "기타 잡화"
+];
+
+function inferPostType(post) {
+  if (post && (post.type === "delivery" || post.type === "group")) {
+    return post.type;
+  }
+  if (post && GROUP_CATEGORIES.includes(post.category)) {
+    return "group";
+  }
+  return "delivery";
+}
 
 // 데이터 불러오기 및 저장
 function loadData() {
@@ -36,7 +54,10 @@ function loadData() {
   }
 
   const posts = Array.isArray(loaded.posts)
-    ? loaded.posts
+    ? loaded.posts.map(post => ({
+        ...post,
+        type: inferPostType(post)
+      }))
     : [];
 
   return {
@@ -528,6 +549,7 @@ app.post(
   requireAuth,
   (req, res) => {
     const {
+      type,
       category,
       title,
       location,
@@ -541,6 +563,17 @@ app.post(
       storeUrl,
       status
     } = req.body || {};
+
+    const normalizedType =
+      type === undefined || type === null || type === ""
+        ? inferPostType({ category })
+        : String(type).trim();
+
+    if (!["delivery", "group"].includes(normalizedType)) {
+      return res.status(400).json({
+        message: "모집 유형은 배달 또는 공동구매여야 합니다."
+      });
+    }
 
     if (
       !category ||
@@ -586,6 +619,7 @@ app.post(
       },
       participantIds: [req.user.id],
       participants: [],
+      type: normalizedType,
       category,
       title,
       location,
@@ -606,9 +640,15 @@ app.post(
     };
 
     data.posts.push(newPost);
-    saveData();
 
     res.status(201).json(newPost);
+    setImmediate(() => {
+      try {
+        saveData();
+      } catch (err) {
+        console.error("데이터 저장 오류:", err);
+      }
+    });
   }
 );
 
