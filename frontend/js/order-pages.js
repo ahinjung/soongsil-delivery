@@ -128,10 +128,11 @@
 
         return {
             id: String(raw.id ?? raw.postId ?? raw._id ?? ''),
+            postType: raw.postType || (raw.type === 'group' || raw.type === '공동구매' ? 'group' : 'delivery'),
             title: String(raw.title ?? '제목 없음'),
             description: String(raw.description ?? raw.content ?? ''),
             category: String(raw.category ?? ''),
-            type: String(raw.type ?? raw.orderType ?? '공동 주문'),
+            type: String(raw.type === 'group' ? '공동구매' : raw.type === 'delivery' ? '배달' : (raw.type ?? raw.orderType ?? '공동 주문')),
             organizer,
             participants,
             maxMembers: Number.isFinite(max) && max > 0 ? max : null,
@@ -192,18 +193,20 @@
                 isHost: key === post.organizer.id
             });
         });
-        Object.entries(features.overrides || {}).forEach(([id, record]) => {
-            if (!record || record.status === 'cancelled') {
-                if (id !== post.organizer.id) people.delete(id);
-                return;
-            }
-            people.set(id, {
-                id,
-                nickname: String(record.nickname || people.get(id)?.nickname || '참여자'),
-                status: record.status === 'approved' ? 'approved' : 'pending',
-                isHost: id === post.organizer.id
+        if (!window.Team22Adapter) {
+            Object.entries(features.overrides || {}).forEach(([id, record]) => {
+                if (!record || record.status === 'cancelled') {
+                    if (id !== post.organizer.id) people.delete(id);
+                    return;
+                }
+                people.set(id, {
+                    id,
+                    nickname: String(record.nickname || people.get(id)?.nickname || '참여자'),
+                    status: record.status === 'approved' ? 'approved' : 'pending',
+                    isHost: id === post.organizer.id
+                });
             });
-        });
+        }
         return [...people.values()];
     }
 
@@ -248,6 +251,10 @@
 
     function renderDetail(post) {
         const root = document.getElementById('detailRoot');
+        const backLink = document.querySelector('.order-back-link');
+        if (backLink) {
+            backLink.href = post.postType === 'group' ? 'index.html?tab=group' : 'index.html';
+        }
         const user = getCurrentUser();
         const features = getFeatures(post.id);
         const members = participantsFor(post, features);
@@ -289,7 +296,7 @@
             <article class="order-post-detail">
                 <span class="order-pill ${closed ? 'closed' : ''}">${status}</span>
                 <h1 class="order-title">${escapeHtml(post.title)}</h1>
-                <p class="order-subtitle">${escapeHtml(post.category || post.type)} · ${escapeHtml(post.organizer.nickname)}</p>
+                <p class="order-subtitle">${escapeHtml(post.type)}${post.category ? ` · ${escapeHtml(post.category)}` : ''} · ${escapeHtml(post.organizer.nickname)}</p>
                 ${post.description ? `<p class="order-description">${escapeHtml(post.description)}</p>` : ''}
 
                 <section class="order-info-card" aria-label="모집글 정보">
@@ -298,7 +305,7 @@
                         <div class="order-info-field"><dt>수령 장소</dt><dd>${escapeHtml(post.pickupPlace)}</dd></div>
                         <div class="order-info-field"><dt>참여 인원</dt><dd>${memberLimit}</dd></div>
                         <div class="order-info-field"><dt>정산 방식</dt><dd>${escapeHtml(post.settlementMethod)}</dd></div>
-                        <div class="order-info-field"><dt>주문 / 마감</dt><dd>${escapeHtml(dateLabel(post.orderAt))} / ${escapeHtml(dateLabel(post.deadline))}</dd></div>
+                        <div class="order-info-field"><dt>${post.postType === 'group' ? '구매 / 마감' : '주문 / 마감'}</dt><dd>${escapeHtml(dateLabel(post.orderAt))} / ${escapeHtml(dateLabel(post.deadline))}</dd></div>
                         <div class="order-info-field"><dt>참여 방식</dt><dd>${post.joinMethod === 'instant' ? '즉시 참여' : '모집자 승인제'}</dd></div>
                     </dl>
                 </section>
@@ -318,8 +325,22 @@
             </article>
         `;
 
-        document.getElementById('requestJoin')?.addEventListener('click', () => {
+        document.getElementById('requestJoin')?.addEventListener('click', async event => {
             if (closed) return showToast('모집이 마감되었습니다.');
+            const btn = event.currentTarget;
+            if (window.Team22Adapter?.joinPost) {
+                btn.disabled = true;
+                try {
+                    const result = await window.Team22Adapter.joinPost(post.id);
+                    const nextPost = result.post ? normalizePost(result.post) : await getPost(post.id);
+                    renderDetail(nextPost);
+                    showToast(result.message || (nextPost.joinMethod === 'instant' ? '참여가 확정되었습니다.' : '참여 신청을 보냈습니다.'));
+                } catch (error) {
+                    btn.disabled = false;
+                    showToast(error.message || '참여 신청에 실패했습니다.');
+                }
+                return;
+            }
             updateFeatures(post.id, data => {
                 data.overrides[user.id] = {
                     nickname: user.nickname,
@@ -330,9 +351,23 @@
             showToast(post.joinMethod === 'instant' ? '참여가 확정되었습니다.' : '참여 신청을 보냈습니다.');
         });
 
-        document.getElementById('cancelJoin')?.addEventListener('click', () => {
+        document.getElementById('cancelJoin')?.addEventListener('click', async event => {
             const updated = getFeatures(post.id);
             if (updated.settlement?.requested) return showToast('정산이 시작되어 참여를 취소할 수 없습니다.');
+            const btn = event.currentTarget;
+            if (window.Team22Adapter?.cancelJoin) {
+                btn.disabled = true;
+                try {
+                    const result = await window.Team22Adapter.cancelJoin(post.id);
+                    const nextPost = result.post ? normalizePost(result.post) : await getPost(post.id);
+                    renderDetail(nextPost);
+                    showToast(result.message || '참여가 취소되었습니다.');
+                } catch (error) {
+                    btn.disabled = false;
+                    showToast(error.message || '참여 취소에 실패했습니다.');
+                }
+                return;
+            }
             updateFeatures(post.id, data => {
                 data.overrides[user.id] = { nickname: user.nickname, status: 'cancelled' };
             });
@@ -341,11 +376,24 @@
         });
 
         document.querySelectorAll('[data-approve]').forEach(button => {
-            button.addEventListener('click', () => {
+            button.addEventListener('click', async () => {
                 if (!host) return;
                 const targetId = button.dataset.approve;
                 const person = members.find(item => item.id === targetId);
                 if (!person) return;
+                if (window.Team22Adapter?.approveParticipant) {
+                    button.disabled = true;
+                    try {
+                        const result = await window.Team22Adapter.approveParticipant(post.id, targetId);
+                        const nextPost = result.post ? normalizePost(result.post) : await getPost(post.id);
+                        renderDetail(nextPost);
+                        showToast(result.message || '참여 신청을 승인했습니다.');
+                    } catch (error) {
+                        button.disabled = false;
+                        showToast(error.message || '승인 처리에 실패했습니다.');
+                    }
+                    return;
+                }
                 updateFeatures(post.id, data => {
                     data.overrides[targetId] = { nickname: person.nickname, status: 'approved' };
                 });
