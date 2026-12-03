@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const headerLine = document.querySelector(".header-2");
     const logo = document.querySelector(".text-wrapper-7");
     const headerLinks = document.querySelectorAll(".header .text-wrapper-8");
+    const createPostLink = document.querySelector("#createPostLink");
     const accountButton = document.querySelector(".style-filled");
     const accountText = document.querySelector(".do-something-7");
 
@@ -17,6 +18,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         deliveryPage.style.display = isDelivery ? "block" : "none";
         groupPage.style.display = isDelivery ? "none" : "block";
+
+        if (createPostLink) {
+            createPostLink.href = "create_post.html?type=" + (isDelivery ? "delivery" : "group");
+        }
 
         deliveryButton.style.backgroundColor = isDelivery ? color : "transparent";
         deliveryButton.style.borderColor = color;
@@ -86,20 +91,17 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    document.querySelectorAll(".dropdown-button").forEach(function (dropdown) {
-        const label = dropdown.querySelector(".text-wrapper-2, .text-wrapper-6");
+    const GROUP_CATEGORIES = ["생필품", "식료품", "문구", "생수/음료", "기타 잡화"];
 
-        dropdown.addEventListener("click", function (event) {
-            const option = event.target.closest(".dropdown-option");
-
-            if (option) {
-                label.textContent = option.textContent;
-                dropdown.classList.remove("open");
-            } else {
-                dropdown.classList.toggle("open");
-            }
-        });
-    });
+    function getPostType(post) {
+        if (post && (post.type === "delivery" || post.type === "group")) {
+            return post.type;
+        }
+        if (post && GROUP_CATEGORIES.includes(post.category)) {
+            return "group";
+        }
+        return "delivery";
+    }
 
     const listEl = document.createElement("div");
     listEl.id = "postList";
@@ -107,19 +109,46 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const groupListEl = document.createElement("div");
     groupListEl.id = "groupList";
-    groupListEl.classList.add("is-empty");
-
-    const groupEmpty = document.createElement("div");
-    groupEmpty.className = "empty-posts";
-
-    const groupEmptyTitle = document.createElement("p");
-    groupEmptyTitle.textContent = "아직 등록된 게시물이 없습니다.";
-    const groupEmptyDesc = document.createElement("span");
-    groupEmptyDesc.textContent = "새로운 게시물이 등록되면 여기에 표시됩니다.";
-
-    groupEmpty.append(groupEmptyTitle, groupEmptyDesc);
-    groupListEl.appendChild(groupEmpty);
     groupPage.appendChild(groupListEl);
+
+    let allPosts = [];
+    const state = {
+        delivery: { category: "전체", sort: "마감 임박 순" },
+        group: { category: "전체", sort: "마감 임박 순" }
+    };
+
+    function bindDropdown(section, type) {
+        const dropdown = section.querySelector(".dropdown-button");
+        if (!dropdown) return;
+        const label = dropdown.querySelector(".text-wrapper-2, .text-wrapper-6");
+
+        dropdown.addEventListener("click", function (event) {
+            event.stopPropagation();
+            const option = event.target.closest(".dropdown-option");
+
+            if (option) {
+                const selectedSort = option.textContent.trim();
+                label.textContent = selectedSort;
+                dropdown.classList.remove("open");
+                state[type].sort = selectedSort;
+                renderAll();
+            } else {
+                document.querySelectorAll(".dropdown-button.open").forEach(function (other) {
+                    if (other !== dropdown) other.classList.remove("open");
+                });
+                dropdown.classList.toggle("open");
+            }
+        });
+    }
+
+    bindDropdown(deliveryPage, "delivery");
+    bindDropdown(groupPage, "group");
+
+    document.addEventListener("click", function () {
+        document.querySelectorAll(".dropdown-button.open").forEach(function (dropdown) {
+            dropdown.classList.remove("open");
+        });
+    });
 
     function formatWon(n) {
         return n === null || n === undefined ? null : Number(n).toLocaleString("ko-KR") + "원";
@@ -163,6 +192,14 @@ document.addEventListener("DOMContentLoaded", function () {
         return null;
     }
 
+    function getEnrolledCount(post) {
+        if (Array.isArray(post.participantIds)) {
+            return post.participantIds.length;
+        }
+        const currentCount = Array.isArray(post.participants) ? post.participants.length : 0;
+        return currentCount + (post.organizer || post.creatorId ? 1 : 0);
+    }
+
     function isPostClosed(post) {
         const rawStatus = String(post.status || "").trim().toLowerCase();
         if (["closed", "마감", "모집 마감", "completed", "완료", "cancelled", "취소"].includes(rawStatus)) {
@@ -173,8 +210,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return true;
         }
         const max = Number(post.maxParticipants ?? post.maxMembers ?? 0);
-        const currentCount = Array.isArray(post.participants) ? post.participants.length : 0;
-        const totalEnrolled = currentCount + (post.organizer || post.creatorId ? 1 : 0);
+        const totalEnrolled = getEnrolledCount(post);
         if (max > 0 && totalEnrolled >= max) {
             return true;
         }
@@ -223,16 +259,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const body = document.createElement("div");
         body.className = "post-body";
+        const isGroup = getPostType(post) === "group";
         body.append(
             makeInfo("장소", post.location),
             makeInfo("모집 마감", formatTime(post.deadlineTime)),
-            makeInfo("주문 시간", formatTime(post.orderTime)),
+            makeInfo(isGroup ? "구매 시간" : "주문 시간", formatTime(post.orderTime)),
             makeInfo("예상 금액", formatAmount(post.minAmount, post.maxAmount))
         );
 
         const footer = document.createElement("div");
         footer.className = "post-footer";
-        footer.textContent = "👥 최대 " + post.maxParticipants + "명";
+        const enrolled = getEnrolledCount(post);
+        footer.textContent = "👥 " + enrolled + " / " + post.maxParticipants + "명";
 
         card.append(top, title, body, footer);
 
@@ -242,9 +280,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return card;
     }
 
-    let allPosts = [];
-    let currentCategory = "전체";
-
     function matchesCategory(post, name) {
         if (name === "전체") return true;
         if (name === "카페") {
@@ -253,8 +288,41 @@ document.addEventListener("DOMContentLoaded", function () {
         return post.category === name;
     }
 
-    function showEmpty(title, description) {
-        listEl.classList.add("is-empty");
+    function timeToMinutes(t) {
+        if (!t) return Number.MAX_SAFE_INTEGER;
+        const parts = String(t).split(":");
+        if (parts.length < 2) return Number.MAX_SAFE_INTEGER;
+        return Number(parts[0]) * 60 + Number(parts[1]);
+    }
+
+    function sortPosts(posts, sortBy) {
+        const list = posts.slice();
+        if (sortBy === "최신 순") {
+            return list.sort(function (a, b) {
+                return new Date(b.createdAt) - new Date(a.createdAt) || Number(b.id) - Number(a.id);
+            });
+        }
+
+        return list.sort(function (a, b) {
+            const aClosed = isPostClosed(a) ? 1 : 0;
+            const bClosed = isPostClosed(b) ? 1 : 0;
+            if (aClosed !== bClosed) return aClosed - bClosed;
+
+            if (sortBy === "빠른 주문 순") {
+                const diff = timeToMinutes(a.orderTime) - timeToMinutes(b.orderTime);
+                if (diff !== 0) return diff;
+            } else {
+                const aDeadline = getDeadlineTimestamp(a) ?? Number.MAX_SAFE_INTEGER;
+                const bDeadline = getDeadlineTimestamp(b) ?? Number.MAX_SAFE_INTEGER;
+                if (aDeadline !== bDeadline) return aDeadline - bDeadline;
+            }
+
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+    }
+
+    function showEmpty(container, title, description) {
+        container.classList.add("is-empty");
 
         const empty = document.createElement("div");
         empty.className = "empty-posts";
@@ -265,33 +333,44 @@ document.addEventListener("DOMContentLoaded", function () {
         span.textContent = description;
 
         empty.append(p, span);
-        listEl.appendChild(empty);
+        container.appendChild(empty);
     }
 
-    function renderPosts() {
-        listEl.textContent = "";
-        listEl.classList.remove("is-empty");
+    function renderPostList(container, type) {
+        container.textContent = "";
+        container.classList.remove("is-empty");
 
-        if (allPosts.length === 0) {
-            showEmpty("아직 등록된 게시물이 없습니다.", "새로운 게시물이 등록되면 여기에 표시됩니다.");
+        const typePosts = allPosts.filter(function (post) {
+            return getPostType(post) === type;
+        });
+
+        if (typePosts.length === 0) {
+            showEmpty(container, "아직 등록된 게시물이 없습니다.", "새로운 게시물이 등록되면 여기에 표시됩니다.");
             return;
         }
 
-        const filtered = allPosts.filter(function (post) {
-            return matchesCategory(post, currentCategory);
+        const { category, sort } = state[type];
+        const filtered = typePosts.filter(function (post) {
+            return matchesCategory(post, category);
         });
 
         if (filtered.length === 0) {
             showEmpty(
-                "\"" + currentCategory + "\" 카테고리의 게시물이 없습니다.",
+                container,
+                "\"" + category + "\" 카테고리의 게시물이 없습니다.",
                 "다른 카테고리를 선택하거나 직접 모집글을 작성해 보세요."
             );
             return;
         }
 
-        filtered.slice().reverse().forEach(function (post) {
-            listEl.appendChild(renderPost(post));
+        sortPosts(filtered, sort).forEach(function (post) {
+            container.appendChild(renderPost(post));
         });
+    }
+
+    function renderAll() {
+        renderPostList(listEl, "delivery");
+        renderPostList(groupListEl, "group");
     }
 
     async function loadPosts() {
@@ -299,12 +378,14 @@ document.addEventListener("DOMContentLoaded", function () {
             const response = await fetch("http://localhost:3000/api/posts");
             if (!response.ok) throw new Error("HTTP " + response.status);
             allPosts = await response.json();
-            renderPosts();
+            renderAll();
         } catch (error) {
             console.error("목록 불러오기 오류:", error);
-            listEl.textContent = "";
-            listEl.classList.add("is-empty");
-            listEl.textContent = "모집글을 불러올 수 없어요. 백엔드 서버가 실행 중인지 확인해 주세요.";
+            [listEl, groupListEl].forEach(function (container) {
+                container.textContent = "";
+                container.classList.add("is-empty");
+                container.textContent = "모집글을 불러올 수 없어요. 백엔드 서버가 실행 중인지 확인해 주세요.";
+            });
         }
     }
 
@@ -312,16 +393,39 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelector(".delivery-categories"),
         "#ffb238",
         function (name) {
-            currentCategory = name;
-            renderPosts();
+            state.delivery.category = name;
+            renderPostList(listEl, "delivery");
         }
     );
 
     activateCategories(
         document.querySelector("#group-page .group"),
-        "#52b788"
+        "#52b788",
+        function (name) {
+            state.group.category = name;
+            renderPostList(groupListEl, "group");
+        }
     );
 
-    showPage("delivery");
+    const tabParam = new URLSearchParams(window.location.search).get("tab");
+    const initialTab =
+        tabParam === "group" || window.location.hash === "#group-page"
+            ? "group"
+            : "delivery";
+    showPage(initialTab);
     loadPosts();
+
+    try {
+        const notice = sessionStorage.getItem("postCreatedNotice");
+        if (notice) {
+            sessionStorage.removeItem("postCreatedNotice");
+            const toast = document.createElement("div");
+            toast.className = "main-toast";
+            toast.textContent = notice;
+            document.body.appendChild(toast);
+            setTimeout(function () {
+                toast.remove();
+            }, 3000);
+        }
+    } catch (_) {}
 });
