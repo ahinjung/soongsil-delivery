@@ -25,37 +25,36 @@
     </header>
 
     <main class="container">
-        <div class="form-card">
-            <h2 class="page-title" id="formPageTitle">함께 주문하기 모집글 작성</h2>
-            <p class="page-desc" id="formPageDesc">숭실대 학우들과 배달비를 나누고 함께 주문해 보세요!</p>
+        <div class="form-card" id="createPostCard">
+            <h2 class="page-title" id="pageTitle">함께 주문하기 모집글 작성</h2>
+            <p class="page-desc" id="pageDesc">숭실대 학우들과 배달비를 나누고 함께 주문해 보세요!</p>
 
             <form id="createPostForm" novalidate>
                 <div class="form-group">
                     <label>모집 유형 선택 <span class="required">*</span></label>
-                    <div class="radio-group">
-                        <label class="radio-label">
+                    <div class="type-selector" role="radiogroup" aria-label="모집 유형">
+                        <label class="type-option">
                             <input type="radio" name="postType" value="delivery" checked>
-                            <span>배달</span>
+                            <span class="type-option-card type-delivery">
+                                <strong>배달</strong>
+                                <small>음식 배달비 나누기</small>
+                            </span>
                         </label>
-                        <label class="radio-label">
+                        <label class="type-option">
                             <input type="radio" name="postType" value="group">
-                            <span>공동구매</span>
+                            <span class="type-option-card type-group">
+                                <strong>공동구매</strong>
+                                <small>생필품·식료품 함께 사기</small>
+                            </span>
                         </label>
                     </div>
+                    <p class="error-msg" id="postTypeError"></p>
                 </div>
 
                 <div class="form-group">
                     <label for="category">카테고리 선택 <span class="required">*</span></label>
                     <select id="category" name="category" required>
                         <option value="">카테고리를 선택해 주세요</option>
-                        <option value="한식">한식</option>
-                        <option value="치킨/피자">치킨/피자</option>
-                        <option value="중식">중식</option>
-                        <option value="일식">일식</option>
-                        <option value="양식">양식</option>
-                        <option value="분식">분식</option>
-                        <option value="카페/디저트">카페/디저트</option>
-                        <option value="기타">기타</option>
                     </select>
                     <p class="error-msg" id="categoryError"></p>
                 </div>
@@ -100,7 +99,7 @@
                         <p class="error-msg" id="deadlineTimeError"></p>
                     </div>
                     <div class="form-group half">
-                        <label for="orderPeriod">주문 예정 시간 (당일) <span class="required">*</span></label>
+                        <label for="orderPeriod" id="orderTimeLabel">주문 예정 시간 (당일) <span class="required">*</span></label>
                         <input type="hidden" id="orderTime" name="orderTime">
                         <div class="time-select-row">
                             <select id="orderPeriod" data-time-for="orderTime" data-part="period"></select>
@@ -123,11 +122,11 @@
                     <div class="radio-group">
                         <label class="radio-label">
                             <input type="radio" name="settlementType" value="1/N" checked>
-                            <span>1/N (배달비 포함)</span>
+                            <span id="settlement1Label">1/N (배달비 포함)</span>
                         </label>
                         <label class="radio-label">
                             <input type="radio" name="settlementType" value="individual">
-                            <span>개인 메뉴별 정산</span>
+                            <span id="settlement2Label">개인 메뉴별 정산</span>
                         </label>
                     </div>
                 </div>
