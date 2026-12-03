@@ -195,6 +195,15 @@ document.addEventListener("DOMContentLoaded", async function () {
         return rawStatus || "모집 중";
     }
 
+    const GROUP_CATEGORIES = ["생필품", "식료품", "문구", "생수/음료", "기타 잡화"];
+
+    function getOrderTypeLabel(order) {
+        if (order.type === "group" || GROUP_CATEGORIES.includes(order.category)) {
+            return "공동구매";
+        }
+        return "배달";
+    }
+
     function displayOrders(type) {
 
         const orders = type === "created"
@@ -212,6 +221,14 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             const card = document.createElement("div");
             card.className = "order-card";
+            card.addEventListener("click", function () {
+                window.location.href = "post_detail.html?id=" + encodeURIComponent(order.id);
+            });
+
+            const typeBadge = document.createElement("span");
+            const typeLabel = getOrderTypeLabel(order);
+            typeBadge.className = "order-type-badge " + (typeLabel === "공동구매" ? "is-group" : "is-delivery");
+            typeBadge.textContent = typeLabel + (order.category ? " · " + order.category : "");
 
             const title = document.createElement("h4");
             title.textContent = order.title || "제목 없음";
@@ -254,11 +271,35 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             status.style.fontWeight = "bold";
 
+            card.appendChild(typeBadge);
             card.appendChild(title);
             card.appendChild(date);
             card.appendChild(location);
             card.appendChild(count);
+
+            if (type === "joined" && Array.isArray(order.participants)) {
+                const me = order.participants.find(function (p) {
+                    return p && p.id === currentUser.id;
+                });
+                if (me) {
+                    const myStatus = document.createElement("p");
+                    const isApproved = ["approved", "accepted", "confirmed", "참여 확정"].includes(me.status);
+                    myStatus.textContent = "내 참여 상태: " + (isApproved ? "참여 확정" : "승인 대기");
+                    myStatus.style.color = isApproved ? "#27ae60" : "#e67e22";
+                    myStatus.style.fontWeight = "bold";
+                    card.appendChild(myStatus);
+                }
+            }
+
             card.appendChild(status);
+
+            const detailLink = document.createElement("a");
+            detailLink.href = "post_detail.html?id=" + encodeURIComponent(order.id);
+            detailLink.textContent = "상세 보기 ›";
+            detailLink.addEventListener("click", function (e) {
+                e.stopPropagation();
+            });
+            card.appendChild(detailLink);
 
             orderList.appendChild(card);
         });
