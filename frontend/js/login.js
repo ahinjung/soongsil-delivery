@@ -114,6 +114,14 @@ signupForm.addEventListener("submit", async function (event) {
     }
 });
 
+function getRedirectTarget() {
+    const raw = new URLSearchParams(window.location.search).get("redirect");
+    if (raw && !raw.startsWith("http://") && !raw.startsWith("https://") && !raw.startsWith("//")) {
+        return raw;
+    }
+    return "index.html";
+}
+
 // 로그인 처리
 loginForm.addEventListener("submit", async function (event) {
     event.preventDefault();
@@ -144,8 +152,8 @@ loginForm.addEventListener("submit", async function (event) {
 
         showMessage(result.message, "success");
 
-        // 로그인 성공 시 메인 페이지 이동
-        window.location.href = "index.html";
+        // 로그인 성공 시 이동
+        window.location.href = getRedirectTarget();
 
     } catch (error) {
         showMessage("로그인 중 오류가 발생했습니다.");
@@ -158,7 +166,7 @@ async function checkAutoLogin() {
     const user = await Auth.getCurrentUser();
 
     if (user) {
-        window.location.replace("index.html");
+        window.location.replace(getRedirectTarget());
     }
 }
 
