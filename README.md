@@ -30,6 +30,7 @@
 [![Figma](https://img.shields.io/badge/Figma-F24E1E?logo=figma&logoColor=white)](#)
 
 </div>
+
 ## 화면 구성
 <div style="border-top: 1px solid #cccccc; height: 1px; margin: 16px 0;"></div>
 
